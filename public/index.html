@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay · Shared clipboard</title>
+<style>
+@font-face{font-family:Rethink;src:url(rethink-sans-latin-wght-normal.woff2)}
+@font-face{font-family:Space;src:url(space-grotesk-latin-wght-normal.woff2)}
+*{box-sizing:border-box}body{background:#090909;color:#fafafa;margin:0;font:500 16px/1.45 Rethink,sans-serif;color-scheme:dark}
+[hidden]{display:none!important}header,main,footer{width:min(1160px,91%);margin:auto}
+header,.row,button,a,.brand{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}header{height:100px;border-bottom:1px solid #282828}
+.brand{font-size:30px;font-weight:700}.mark{transform:skew(-22deg);width:25px;height:25px;border-inline:6px solid white;display:grid;justify-content:center}.mark:after{content:'';background:white;width:6px}
+button,a,input{font:inherit;color:inherit;background:#242424;border:1px solid #333;padding:12px 18px;border-radius:14px;text-decoration:none;cursor:pointer;justify-content:center;transition:.2s}
+button:hover,a:hover{background:#383838}button:active{transform:scale(.96)}button:disabled{opacity:.5}
+.white{background:#fafafa;color:#111;font-weight:700}.white:hover{background:#ddd}
+svg{width:21px;height:21px;flex:none}h1{font-size:clamp(36px,5vw,68px);margin:0;line-height:1.1}
+.intro{margin:58px 0 32px;flex-wrap:wrap}
+small,footer,p{color:#aaa}#status:before{content:'●';margin-right:8px;color:#ccc}#status.live:before{color:#9fedae}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:20px}
+section,dialog{background:#131313;padding:24px;border:1px solid #292929;border-radius:26px;min-width:0}
+section{display:flex;flex-direction:column;gap:20px}
+h2{margin:0;font-size:23px}textarea{width:100%;min-height:310px;flex:1;resize:vertical;font:500 20px/1.55 Rethink;background:transparent;border:none;color:white;padding:6px;outline-offset:4px}
+textarea:focus{outline:1px solid #404040;border-radius:6px}
+#drop{min-height:148px;flex-direction:column;border:dashed 1px #555;background:#191919;font-size:18px}
+#drop:hover,#drop.over{border-color:white;background:#222}#drop svg{width:32px;height:32px}
+#files{overflow:auto;max-height:320px}.file{padding:14px 0;border-bottom:1px solid #333}.file div{min-width:0;flex:1;overflow-wrap:anywhere}.file button,.file a{padding:10px}
+#count,#size,.file small{font:500 13px Space;color:#aaa}
+footer{text-align:center;padding:36px 0;font-size:14px}footer a{display:inline;padding:0;color:white;background:none;border:none}
+dialog{width:min(410px,94%);text-align:center}dialog::backdrop{background:#000b;backdrop-filter:blur(8px)}
+canvas{max-width:100%;border-radius:14px}input{width:100%;margin:14px 0}dialog button{width:100%}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);color:black;background:white;border-radius:14px;padding:14px 20px;max-width:94%;width:max-content}
+#conflict{background:#302d27;padding:14px;border-radius:14px}#conflict button{margin-top:8px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}header{height:80px}.intro{margin:30px 0 20px}section{padding:18px}textarea{min-height:210px}button{padding:10px 14px}.brand{font-size:25px}}
+</style>
+<header><img src="/logo.svg" alt="Relay" width="109" height="45"><div class="row"><button id="leave">Leave</button><button id="join" class="white">Connect</button></div></header>
+<main><div class="row intro"><h1>Shared space</h1><small id="status">Sign in</small></div>
+<div class="grid"><section><div class="row"><h2>Clipboard</h2><button id="copy">Copy</button></div>
+<textarea autocomplete="off" maxlength="12000" disabled id="note" aria-label="Shared text" placeholder="Type or paste something here…" spellcheck="false"></textarea>
+<div id="conflict" hidden>Another device edited this text. Keep your draft or load the latest version.
+<div class="row"><button id="keep">Keep mine</button><button id="load">Load latest</button></div></div>
+<div class="row"><span id="count">0 CHARACTERS</span><button id="clear">Clear</button></div></section>
+<section><div class="row"><h2>Files</h2><span id="size"></span></div>
+<input type="file" hidden multiple id="picker"><button id="drop">Choose or drop files<small>Up to 100 MB each</small></button>
+<div id="files"></div><small>Keep the sender’s tab open during transfer. Closing a tab removes its file offers.</small></section></div></main>
+<footer>Made with love by <a href="https://www.instagram.com/supriyomahato/" target="_blank" rel="noopener noreferrer">Supriyo Mahato</a></footer>
+<dialog id="pair"><h2>Connect a device</h2><p>Scan on another device and enter the room password.</p><canvas id="qr"></canvas><input id="link" readonly aria-label="Room link"><div class="row"><button id="share">Copy link</button><button class="white" id="done">Done</button></div></dialog>
+<dialog id="login"><form autocomplete="off"><h2>Join Relay</h2><input type="password" autocomplete="off" id="password" placeholder="Room password" required><button class="white">Join room</button><p id="error"></p></form></dialog>
+<div id="toast" hidden role="status"></div>
+<script src="qr.js"></script>
+<script type="module" src="room.js"></script></html>
